@@ -16,23 +16,19 @@ RB.forEach((c, i) => new Style({ name: 'r' + i, color: c, size: 22 }))
 function styleUI () {
   try {
     const ch = jsmaf.root.children
-    if (ch.length > 0 && (ch[0] as { width?: number }).width !== 1920) {
-      ch.unshift(new jsmaf.Text({ x: 0, y: 0, width: 1920, height: 1080, background: '#000000', text: '' }))
-    }
-    let c = 0
-    for (let i = 1; i < ch.length; i++) {
-      const el = ch[i] as { text?: string; style?: string; color?: string; y?: number }
-      if (!el || typeof el.text !== 'string') continue
-      if (/Credits|ufm42|GoldHEN|elfldr|Signin/.test(el.text)) {
+    let c = 0, yPos = 50
+    for (let i = 0; i < ch.length; i++) {
+      const el = ch[i] as { text?: string; style?: string; color?: string; y?: number; alpha?: number }
+      if (!el) continue
+      if (typeof el.text !== 'string') {
+        el.color = '#000000'; el.alpha = 0
+      } else if (/Credits|ufm42|GoldHEN|elfldr|Signin/.test(el.text) || (el.text.indexOf('Vue After Free') === 0 && i < 3)) {
         el.y = -999
-      } else if (el.text.indexOf('Phreaker56') !== -1) {
-        el.style = 'g'; el.color = '#00FF00'
-      } else if (el.text.indexOf('Vue After Free') !== -1) {
-        el.style = 'w'; el.color = '#FFFFFF'
-      } else {
-        const s = 'r' + (c % RB.length)
-        el.style = s; el.color = RB[c % RB.length]!
-        c++
+      } else if (el.text.length > 0) {
+        el.y = yPos; yPos += 34
+        if (el.text.indexOf('Phreaker56') !== -1) { el.style = 'g'; el.color = '#00FF00' }
+        else if (el.text.indexOf('Vue After Free') !== -1) { el.style = 'w'; el.color = '#FFFFFF' }
+        else { el.style = 'r' + (c % RB.length); el.color = RB[c % RB.length]!; c++ }
       }
     }
   } catch (e) {}
@@ -49,7 +45,7 @@ function get_fwversion () {
 const FW_VERSION = get_fwversion()
 if (!FW_VERSION) { error('ERROR: FW'); throw new Error('FW') }
 
-const cmp = (a: string, b: string) => {
+function compare_version (a: string, b: string) {
   const x = a.split('.').map(Number), z = b.split('.').map(Number)
   return x[0] === z[0] ? x[1]! - z[1]! : x[0]! - z[0]!
 }
@@ -61,13 +57,13 @@ function start_loader () {
   styleUI()
   jsmaf.setInterval(styleUI, 50)
 
-  if (cmp(FW_VERSION, '7.00') < 0 || cmp(FW_VERSION, '13.00') > 0) throw new Error('FW ' + FW_VERSION)
+  if (compare_version(FW_VERSION, '7.00') < 0 || compare_version(FW_VERSION, '13.00') > 0) throw new Error('FW ' + FW_VERSION)
   if (checkJailbroken()) { utils.notify('Already Jailbroken!'); return }
 
-  if (cmp(FW_VERSION, '12.02') <= 0) {
+  if (compare_version(FW_VERSION, '12.02') <= 0) {
     lapse()
     waitUntil(checkJailbroken, 500, 5000, (e) => { if (e) throw e })
-  } else if (cmp(FW_VERSION, '12.50') >= 0) {
+  } else if (compare_version(FW_VERSION, '12.50') >= 0) {
     netctrl_exploit()
   }
 }
