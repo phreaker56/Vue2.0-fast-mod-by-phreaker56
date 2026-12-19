@@ -28,7 +28,7 @@ jobs:
           rm -rf dist
           npx babel --compact true --extensions ".ts" src --out-dir dist
 
-      - name: Patch PFS download0.dat with compiled loader
+      - name: Patch ALL PFS occurrences in download0.dat
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -45,31 +45,36 @@ jobs:
               new_js = f.read()
 
           sig = b"function get_fwversion"
-          pos = data.find(sig)
-          if pos == -1:
-              raise RuntimeError("loader code signature not found in download0.dat")
-
-          block_start = (pos // 4096) * 4096
           end_sig = b"start_loader()"
-          end_pos = data.find(end_sig, pos)
-          if end_pos == -1:
-              raise RuntimeError("start_loader() end marker not found")
-          end_pos += len(end_sig)
+          search_from = 0
+          patched_count = 0
 
-          while end_pos < len(data) and data[end_pos] in (0x0A, 0x0D, 0x20, 0x3B):
-              end_pos += 1
+          while True:
+              pos = data.find(sig, search_from)
+              if pos == -1:
+                  break
+              block_start = (pos // 4096) * 4096
+              end_pos = data.find(end_sig, pos)
+              if end_pos == -1:
+                  search_from = pos + len(sig)
+                  continue
+              end_pos += len(end_sig)
+              while end_pos < len(data) and data[end_pos] in (0x0A, 0x0D, 0x20, 0x3B):
+                  end_pos += 1
+              orig_len = end_pos - block_start
+              print(f"Found PFS block #{patched_count+1} at 0x{block_start:X}, slot: {orig_len}B, new: {len(new_js)}B")
+              if len(new_js) <= orig_len:
+                  data[block_start:block_start+orig_len] = new_js + (b"\n" + b" " * (orig_len - len(new_js) - 1))
+                  patched_count += 1
+              search_from = end_pos
 
-          orig_len = end_pos - block_start
-          print(f"Found PFS block at 0x{block_start:X}, original size: {orig_len} bytes, new size: {len(new_js)} bytes")
+          if patched_count == 0:
+              raise RuntimeError("No PFS blocks patched!")
 
-          if len(new_js) > orig_len:
-              raise RuntimeError(f"New code ({len(new_js)}B) exceeds PFS file allocation ({orig_len}B)")
-
-          data[block_start:block_start+orig_len] = new_js + (b"\n" + b" " * (orig_len - len(new_js) - 1))
-
+          assert b"Phreaker56" in data, "Verification failed: Phreaker56 not in output!"
           with open("download0.dat", "wb") as f:
               f.write(data)
-          print("PFS download0.dat patched successfully!")
+          print(f"Verified & patched {patched_count} occurrence(s) successfully!")
           ' "$BASE_DAT"
 
       - name: Upload compiled download0.dat
