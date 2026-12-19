@@ -16,32 +16,23 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
-
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
+          node-version: '22'
 
       - name: Install dependencies
-        run: |
-          npm install
-          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+        run: npm install --legacy-peer-deps
 
       - name: Build project
-        run: npm run build
-
-      - name: Pack download0 if tool exists
         run: |
-          ls -la tools/ || true
-          if [ -f tools/build.py ]; then python3 tools/build.py; fi
-          if [ -f tools/pack.py ]; then python3 tools/pack.py; fi
-          if [ -f tools/make_download0.py ]; then python3 tools/make_download0.py; fi
+          rm -rf dist
+          npx babel --extensions ".ts" src --out-dir dist
+          cp src/download0/*.aes dist/download0/ || true
+          cp -r src/download0/img dist/download0/ || true
+          cp payloads/*.bin dist/download0/ || true
+          cp payloads/*.elf dist/download0/ || true
+          cp bd-j/* dist/download0/ || true
 
       - name: Upload compiled files
         uses: actions/upload-artifact@v4
         with:
           name: Vue2.0-fast-mod-by-Phreaker56
-          path: |
-            dist/download0/
-            *.dat
+          path: dist/download0/
