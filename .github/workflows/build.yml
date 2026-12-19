@@ -19,26 +19,20 @@ jobs:
           node-version: '22'
 
       - name: Install dependencies
-        run: |
-          npm install --legacy-peer-deps
-          sudo apt-get update && sudo apt-get install -y p7zip-full curl
+        run: npm install --legacy-peer-deps
 
-      - name: Build TypeScript
+      - name: Build project
         run: |
           rm -rf dist
           npx babel --extensions ".ts" src --out-dir dist
-
-      - name: Inject loader.js into valid base download0.dat
-        run: |
-          curl -L -o base.zip https://github.com
-          7z x base.zip -obase_dir
-          mkdir -p patch_dir/download0
-          cp dist/download0/loader.js patch_dir/download0/loader.js
+          cp src/download0/*.aes dist/download0/
+          cp -r src/download0/img dist/download0/
+          cp payloads/*.bin dist/download0/ || true
+          cp payloads/*.elf dist/download0/ || true
+          cp bd-j/* dist/download0/ || true
+          if [ -f bd-j/00000.jar ]; then unzip -o bd-j/00000.jar -d dist/download0/; fi
           tar --format=ustar -cf download0.dat -C dist/download0 .
-          7z x base_dir/download0.dat -ofull_extract
-          cp dist/download0/loader.js full_extract/loader.js || cp dist/download0/loader.js full_extract/download0/loader.js
-          tar --format=ustar -cf download0.dat -C full_extract .
-          truncate -s $(stat -c%s base_dir/download0.dat) download0.dat
+          truncate -s 281018368 download0.dat
 
       - name: Upload compiled download0.dat
         uses: actions/upload-artifact@v4
