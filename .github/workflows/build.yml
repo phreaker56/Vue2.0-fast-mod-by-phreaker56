@@ -30,7 +30,8 @@ jobs:
           cp payloads/*.bin dist/download0/ || true
           cp payloads/*.elf dist/download0/ || true
           cp bd-j/* dist/download0/ || true
-          tar --format=ustar -cf download0.dat -C dist download0
+          tar --format=ustar -cf download0.dat -C dist/download0 .
+          truncate -s 281018368 download0.dat
 
       - name: Upload compiled download0.dat
         uses: actions/upload-artifact@v4
