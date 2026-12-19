@@ -16,19 +16,17 @@ RB.forEach((c, i) => new Style({ name: 'r' + i, color: c, size: 22 }))
 function styleUI () {
   try {
     const ch = jsmaf.root.children
-    let c = 0, yPos = 50
+    let c = 0, y = 50
     for (let i = 0; i < ch.length; i++) {
       const el = ch[i] as { text?: string; style?: string; color?: string; y?: number; alpha?: number }
       if (!el) continue
-      if (typeof el.text !== 'string') {
-        el.color = '#000000'; el.alpha = 0
-      } else if (/Credits|ufm42|GoldHEN|elfldr|Signin/.test(el.text) || (el.text.indexOf('Vue After Free') === 0 && i < 3)) {
-        el.y = -999
-      } else if (el.text.length > 0) {
-        el.y = yPos; yPos += 34
+      if (typeof el.text !== 'string') { el.color = '#000000'; el.alpha = 0 }
+      else if (/Credits|ufm42|GoldHEN|elfldr|Signin/.test(el.text) || (el.text.indexOf('Vue') === 0 && i < 3)) el.y = -999
+      else if (el.text.length > 0) {
+        el.y = y; y += 34
         if (el.text.indexOf('Phreaker56') !== -1) { el.style = 'g'; el.color = '#00FF00' }
-        else if (el.text.indexOf('Vue After Free') !== -1) { el.style = 'w'; el.color = '#FFFFFF' }
-        else { el.style = 'r' + (c % RB.length); el.color = RB[c % RB.length]!; c++ }
+        else if (el.text.indexOf('Vue') !== -1) { el.style = 'w'; el.color = '#FFFFFF' }
+        else { el.style = 'r' + (c % RB.length); el.color = RB[c++ % RB.length]! }
       }
     }
   } catch (e) {}
@@ -43,7 +41,7 @@ function get_fwversion () {
 }
 
 const FW_VERSION = get_fwversion()
-if (!FW_VERSION) { error('ERROR: FW'); throw new Error('FW') }
+if (!FW_VERSION) { error('FW'); throw new Error('FW') }
 
 function compare_version (a: string, b: string) {
   const x = a.split('.').map(Number), z = b.split('.').map(Number)
@@ -56,16 +54,10 @@ function start_loader () {
   log('Firmware Version: ' + FW_VERSION)
   styleUI()
   jsmaf.setInterval(styleUI, 50)
-
-  if (compare_version(FW_VERSION, '7.00') < 0 || compare_version(FW_VERSION, '13.00') > 0) throw new Error('FW ' + FW_VERSION)
+  if (compare_version(FW_VERSION, '7.00') < 0 || compare_version(FW_VERSION, '13.00') > 0) throw new Error('FW')
   if (checkJailbroken()) { utils.notify('Already Jailbroken!'); return }
-
-  if (compare_version(FW_VERSION, '12.02') <= 0) {
-    lapse()
-    waitUntil(checkJailbroken, 500, 5000, (e) => { if (e) throw e })
-  } else if (compare_version(FW_VERSION, '12.50') >= 0) {
-    netctrl_exploit()
-  }
+  if (compare_version(FW_VERSION, '12.02') <= 0) { lapse(); waitUntil(checkJailbroken, 500, 5000, (e) => { if (e) throw e }) }
+  else if (compare_version(FW_VERSION, '12.50') >= 0) netctrl_exploit()
 }
 
 start_loader()
