@@ -9,29 +9,30 @@ if (typeof libc_addr === 'undefined') include('userland.js')
 include('binloader.js'); include('kernel.js'); include('lapse.js'); include('netctrl_c0w_twins.js'); include('check-jailbroken.js')
 
 const RB = ['#FF0000', '#FF7F00', '#FFFF00', '#00FF00', '#00FFFF', '#0080FF', '#FF00FF']
-let y = 50, idx = 0
-
-jsmaf.root.children.length = 0
-const bg = new Image({ url: '', x: 0, y: 0, width: 1920, height: 1080, visible: true })
-bg.background = bg.color = '#000000'
-jsmaf.root.children.push(bg)
+let y = 145, idx = 0
 
 new Style({ name: 't1', color: '#00FF00', size: 32 })
 new Style({ name: 't2', color: '#FFFFFF', size: 26 })
 RB.forEach((c, i) => new Style({ name: 'r' + i, color: c, size: 24 }))
 
-const addTxt = (t: string, c: string, s: number, st: string, dy: number) => {
-  jsmaf.root.children.push(new jsmaf.Text({ x: 60, y, text: t, color: c, fontSize: s, style: st }))
-  y += dy
+const paint = () => {
+  const ch = jsmaf.root.children
+  for (let i = 0; i < ch.length; i++) {
+    const el = ch[i] as { background?: string; color?: string; text?: string; visible?: boolean }
+    if (el && el.background) el.background = '#000000'
+    if (el && typeof el.text === 'string') el.visible = false
+  }
+  ch.push(new jsmaf.Text({ x: 60, y: 45, text: 'Starting Exploit Mod v2.0 by Phreaker56', color: '#00FF00', fontSize: 32, style: 't1' }))
+  ch.push(new jsmaf.Text({ x: 60, y: 92, text: 'Vue After Free v2.0 - Lite', color: '#FFFFFF', fontSize: 26, style: 't2' }))
 }
 
-addTxt('Starting Exploit Mod v2.0 by Phreaker56', '#00FF00', 32, 't1', 48)
-addTxt('Vue After Free v2.0 - Lite', '#FFFFFF', 26, 't2', 52)
+jsmaf.setTimeout(paint, 10)
 
 ;(globalThis as unknown as { log: (m: string) => void }).log = (m: string) => {
   if (!m) { y += 20; return }
   const i = idx++ % RB.length
-  addTxt(String(m), RB[i]!, 24, 'r' + i, 34)
+  jsmaf.root.children.push(new jsmaf.Text({ x: 60, y, text: String(m), color: RB[i]!, fontSize: 24, style: 'r' + i }))
+  y += 34
 }
 
 const get_fwversion = () => {
