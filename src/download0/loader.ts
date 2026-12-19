@@ -14,6 +14,86 @@ include('lapse.js')
 include('netctrl_c0w_twins.js')
 include('check-jailbroken.js')
 
+const RAINBOW_COLORS = [
+  '#FF0000',
+  '#FF7F00',
+  '#FFFF00',
+  '#00FF00',
+  '#00FFFF',
+  '#0080FF',
+  '#FF00FF'
+]
+
+let lineY = 50
+let rainbowIdx = 0
+
+function initCustomUI () {
+  jsmaf.root.children.length = 0
+
+  const bg = new Image({
+    url: '',
+    x: 0,
+    y: 0,
+    width: 1920,
+    height: 1080,
+    visible: true
+  })
+  bg.background = '#000000'
+  bg.color = '#000000'
+  jsmaf.root.children.push(bg)
+
+  new Style({ name: 'hackerTitle', color: '#00FF00', size: 32 })
+  new Style({ name: 'liteSub', color: '#FFFFFF', size: 26 })
+  for (let i = 0; i < RAINBOW_COLORS.length; i++) {
+    new Style({ name: 'rb_' + i, color: RAINBOW_COLORS[i]!, size: 24 })
+  }
+
+  const titleText = new jsmaf.Text({
+    x: 60,
+    y: lineY,
+    text: 'Starting Exploit Mod v2.0 by Phreaker56',
+    color: '#00FF00',
+    fontSize: 32,
+    style: 'hackerTitle'
+  })
+  jsmaf.root.children.push(titleText)
+  lineY += 48
+
+  const subText = new jsmaf.Text({
+    x: 60,
+    y: lineY,
+    text: 'Vue After Free v2.0 - Lite',
+    color: '#FFFFFF',
+    fontSize: 26,
+    style: 'liteSub'
+  })
+  jsmaf.root.children.push(subText)
+  lineY += 52
+}
+
+initCustomUI()
+
+;(globalThis as unknown as { log: (msg: string) => void }).log = function (message: string) {
+  if (!message) {
+    lineY += 20
+    return
+  }
+  const color = RAINBOW_COLORS[rainbowIdx % RAINBOW_COLORS.length]!
+  const styleName = 'rb_' + (rainbowIdx % RAINBOW_COLORS.length)
+  rainbowIdx++
+
+  const line = new jsmaf.Text({
+    x: 60,
+    y: lineY,
+    text: String(message),
+    color: color,
+    fontSize: 24,
+    style: styleName
+  })
+  jsmaf.root.children.push(line)
+  lineY += 34
+}
+
 function write64 (addr: BigInt, val: BigInt | number) {
   mem.view(addr).setBigInt(0, new BigInt(val), true)
 }
