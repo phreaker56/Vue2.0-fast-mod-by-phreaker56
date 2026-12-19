@@ -21,7 +21,7 @@ jobs:
       - name: Install dependencies
         run: |
           npm install --legacy-peer-deps
-          sudo apt-get update && sudo apt-get install -y p7zip-full curl jq
+          sudo apt-get update && sudo apt-get install -y p7zip-full
 
       - name: Build loader.ts to JS
         run: |
@@ -29,11 +29,11 @@ jobs:
           npx babel --extensions ".ts" src --out-dir dist
 
       - name: Download base and patch loader
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          ASSET_URL=$(curl -s "https://github.com" | jq -r '.assets[] | select(.name | test("lite\\.zip$"; "i")) | .browser_download_url' | head -n 1)
-          echo "Downloading: $ASSET_URL"
-          curl -fL -o base.zip "$ASSET_URL"
-          7z x base.zip -obase_dir
+          gh release download --repo owendswang/vue-after-free-lite --pattern "*lite*.zip" --dir base_dl
+          7z x base_dl/*.zip -obase_dir
           BASE_DAT=$(find base_dir -name "download0.dat" | head -n 1)
           python3 -c '
           import sys
