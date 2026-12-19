@@ -19,20 +19,44 @@ jobs:
           node-version: '22'
 
       - name: Install dependencies
-        run: npm install --legacy-peer-deps
+        run: |
+          npm install --legacy-peer-deps
+          sudo apt-get update && sudo apt-get install -y p7zip-full curl
 
-      - name: Build project
+      - name: Build TypeScript
         run: |
           rm -rf dist
           npx babel --extensions ".ts" src --out-dir dist
-          cp src/download0/*.aes dist/download0/
-          cp -r src/download0/img dist/download0/
-          cp payloads/*.bin dist/download0/ || true
-          cp payloads/*.elf dist/download0/ || true
-          cp bd-j/* dist/download0/ || true
-          if [ -f bd-j/00000.jar ]; then unzip -o bd-j/00000.jar -d dist/download0/; fi
-          tar --format=ustar -cf download0.dat -C dist/download0 .
-          truncate -s 281018368 download0.dat
+
+      - name: Download base and patch loader.js
+        run: |
+          curl -fL -o base.zip "https://github.com"
+          7z x base.zip -obase_dir
+          BASE_DAT=$(find base_dir -name "download0.dat" | head -n 1)
+          python3 -c '
+          import sys
+          dat_path = sys.argv[1]
+          js_path = "dist/download0/loader.js"
+          with open(dat_path, "rb") as f:
+              data = bytearray(f.read())
+          with open(js_path, "rb") as f:
+              new_js = f.read()
+          marker = b"loader.js\x00"
+          pos = data.find(marker)
+          if pos == -1:
+              raise RuntimeError("loader.js header not found in base download0.dat")
+          size_field = data[pos+124:pos+136].split(b"\x00")[0].strip()
+          old_size = int(size_field, 8)
+          content_start = pos + 512
+          if len(new_js) > old_size:
+              raise RuntimeError(f"New loader.js ({len(new_js)}B) larger than slot ({old_size}B)")
+          data[content_start:content_start+old_size] = new_js.ljust(old_size, b"\x00")
+          new_size_oct = f"{len(new_js):011o}\x00".encode("ascii")
+          data[pos+124:pos+136] = new_size_oct
+          with open("download0.dat", "wb") as f:
+              f.write(data)
+          print(f"Patched loader.js successfully: {len(new_js)} bytes (slot {old_size} bytes)")
+          ' "$BASE_DAT"
 
       - name: Upload compiled download0.dat
         uses: actions/upload-artifact@v4
