@@ -23,12 +23,12 @@ jobs:
           npm install --legacy-peer-deps
           sudo apt-get update && sudo apt-get install -y p7zip-full curl
 
-      - name: Build TypeScript
+      - name: Build loader.ts to JS
         run: |
           rm -rf dist
           npx babel --extensions ".ts" src --out-dir dist
 
-      - name: Download base and patch loader.js
+      - name: Download base and patch loader
         run: |
           curl -fL -o base.zip "https://github.com"
           7z x base.zip -obase_dir
@@ -49,13 +49,13 @@ jobs:
           old_size = int(size_field, 8)
           content_start = pos + 512
           if len(new_js) > old_size:
-              raise RuntimeError(f"New loader.js ({len(new_js)}B) larger than slot ({old_size}B)")
+              raise RuntimeError(f"New loader ({len(new_js)}B) larger than slot ({old_size}B)")
           data[content_start:content_start+old_size] = new_js.ljust(old_size, b"\x00")
           new_size_oct = f"{len(new_js):011o}\x00".encode("ascii")
           data[pos+124:pos+136] = new_size_oct
           with open("download0.dat", "wb") as f:
               f.write(data)
-          print(f"Patched loader.js successfully: {len(new_js)} bytes (slot {old_size} bytes)")
+          print(f"Patched successfully: {len(new_js)} bytes (slot {old_size} bytes)")
           ' "$BASE_DAT"
 
       - name: Upload compiled download0.dat
