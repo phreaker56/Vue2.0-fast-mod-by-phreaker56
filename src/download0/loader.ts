@@ -3,7 +3,6 @@ import { mem, BigInt, utils } from 'download0/types'
 import { sysctlbyname } from 'download0/kernel'
 import { lapse } from 'download0/lapse'
 import { netctrl_exploit } from 'download0/netctrl_c0w_twins'
-import { start_ftp_server } from 'download0/ftp-server'
 import { checkJailbroken } from 'download0/check-jailbroken'
 
 if (typeof libc_addr === 'undefined') {
@@ -14,7 +13,6 @@ include('kernel.js')
 include('lapse.js')
 include('netctrl_c0w_twins.js')
 include('check-jailbroken.js')
-include('ftp-server.js')
 
 function write64 (addr: BigInt, val: BigInt | number) {
   mem.view(addr).setBigInt(0, new BigInt(val), true)
@@ -74,20 +72,10 @@ function start_loader () {
     throw new Error('Unsupported firmware: ' + FW_VERSION)
   }
 
-  jsmaf._onKeyUp = function (keyCode: number) {
-    if (keyCode === 15) {
-      log('FTP Server...')
-      start_ftp_server()
-    }
-  }
-
   if (checkJailbroken()) {
     utils.notify('Already Jailbroken!')
-    log('PS4 Exploit - Active')
     return
   }
-
-  log('PS4 Exploit')
 
   if (compare_version(FW_VERSION, '7.00') >= 0 && compare_version(FW_VERSION, '12.02') <= 0) {
     lapse()
