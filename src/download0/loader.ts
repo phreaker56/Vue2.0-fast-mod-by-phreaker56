@@ -32,12 +32,15 @@ function styleUI () {
   } catch (e) {}
 }
 
+function write64 (addr: BigInt, val: BigInt | number) { mem.view(addr).setBigInt(0, new BigInt(val), true) }
+function read8 (addr: BigInt) { return mem.view(addr).getUint8(0) }
+function malloc (size: number) { return mem.malloc(size) }
+
 function get_fwversion () {
-  const b = mem.malloc(8), s = mem.malloc(8)
-  mem.view(s).setBigInt(0, new BigInt(8), true)
+  const b = malloc(8), s = malloc(8)
+  write64(s, 8)
   if (!sysctlbyname('kern.sdk_version', b, s, 0, 0)) return null
-  const v = mem.view(b)
-  return v.getUint8(3).toString(16) + '.' + v.getUint8(2).toString(16).padStart(2, '0')
+  return Number(read8(b.add(3))).toString(16) + '.' + Number(read8(b.add(2))).toString(16).padStart(2, '0')
 }
 
 const FW_VERSION = get_fwversion()
@@ -49,8 +52,6 @@ function compare_version (a: string, b: string) {
 }
 
 function start_loader () {
-  if ((jsmaf as unknown as { _r?: number })._r) return
-  ;(jsmaf as unknown as { _r?: number })._r = 1
   log('=== Starting Exploit Mod v2.0 by Phreaker56 ===')
   log('Vue After Free v2.0 - Lite | FW: ' + FW_VERSION)
   styleUI()
@@ -60,5 +61,4 @@ function start_loader () {
   if (compare_version(FW_VERSION, '12.02') <= 0) { lapse(); waitUntil(checkJailbroken, 500, 5000, (e) => { if (e) throw e }) }
   else if (compare_version(FW_VERSION, '12.50') >= 0) netctrl_exploit()
 }
-
 start_loader()
