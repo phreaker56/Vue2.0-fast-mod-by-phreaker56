@@ -21,7 +21,7 @@ function styleUI () {
       const el = ch[i] as { text?: string; style?: string; color?: string; y?: number; alpha?: number }
       if (!el) continue
       if (typeof el.text !== 'string') { el.color = '#000000'; el.alpha = 0 }
-      else if (/Credits|ufm42|GoldHEN|elfldr|Signin/.test(el.text) || (el.text.indexOf('Vue') === 0 && i < 3)) el.y = -999
+      else if (/Credits|ufm42|GoldHEN|elfldr|Signin|Select|Auto|interrupt|FTP|Poopsloit/.test(el.text) || (el.text.indexOf('Vue') === 0 && i < 3)) el.y = -999
       else if (el.text.length > 0) {
         el.y = y; y += 34
         if (el.text.indexOf('Phreaker56') !== -1) { el.style = 'g'; el.color = '#00FF00' }
@@ -52,8 +52,7 @@ function start_loader () {
   if ((jsmaf as unknown as { _r?: number })._r) return
   ;(jsmaf as unknown as { _r?: number })._r = 1
   log('=== Starting Exploit Mod v2.0 by Phreaker56 ===')
-  log('Vue After Free v2.0 - Lite')
-  log('Firmware Version: ' + FW_VERSION)
+  log('Vue After Free v2.0 - Lite | FW: ' + FW_VERSION)
   styleUI()
   jsmaf.setInterval(styleUI, 50)
   if (compare_version(FW_VERSION, '7.00') < 0 || compare_version(FW_VERSION, '13.00') > 0) throw new Error('FW')
