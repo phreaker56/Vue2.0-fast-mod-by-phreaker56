@@ -51,11 +51,11 @@ function compare_version (a: string, b: string) {
 function start_loader () {
   log('=== Starting Exploit Mod v2.0 by Phreaker56 ===')
   log('Vue After Free v2.0 - Lite')
-  log('Firmware Version: ' + FW_VERSION)
+  log('Firmware: ' + FW_VERSION)
   styleUI()
   jsmaf.setInterval(styleUI, 50)
   if (compare_version(FW_VERSION, '7.00') < 0 || compare_version(FW_VERSION, '13.00') > 0) throw new Error('FW')
-  if (checkJailbroken()) { utils.notify('Already Jailbroken!'); return }
+  if (checkJailbroken()) { utils.notify('Jailbroken!'); return }
   if (compare_version(FW_VERSION, '12.02') <= 0) { lapse(); waitUntil(checkJailbroken, 500, 5000, (e) => { if (e) throw e }) }
   else if (compare_version(FW_VERSION, '12.50') >= 0) jsmaf.setTimeout(netctrl_exploit, 800)
 }
