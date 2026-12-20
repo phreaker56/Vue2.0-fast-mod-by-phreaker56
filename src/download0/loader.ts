@@ -24,17 +24,16 @@ function styleUI () {
       else if (/Credits|ufm42|GoldHEN|elfldr|Signin|Select|Auto|interrupt|FTP|Poopsloit/.test(el.text) || (el.text.indexOf('Vue') === 0 && i < 3)) el.y = -999
       else if (el.text) {
         el.y = y; y += 34
-        if (/Phreaker56/.test(el.text)) { el.style = 'g'; el.color = '#00FF00' }
-        else if (/Vue/.test(el.text)) { el.style = 'w'; el.color = '#FFFFFF' }
-        else { el.style = 'r' + (c % 7); el.color = RB[c++ % 7]! }
+        const m = /Phreaker56/.test(el.text) ? 'g' : (/Vue/.test(el.text) ? 'w' : 'r' + (c++ % 7))
+        el.style = m; el.color = m === 'g' ? '#00FF00' : (m === 'w' ? '#FFFFFF' : RB[(c - 1) % 7]!)
       }
     }
   } catch (e) {}
 }
 
-function write64 (addr: BigInt, val: BigInt | number) { mem.view(addr).setBigInt(0, new BigInt(val), true) }
-function read8 (addr: BigInt) { return mem.view(addr).getUint8(0) }
-function malloc (size: number) { return mem.malloc(size) }
+function write64 (a: BigInt, v: BigInt | number) { mem.view(a).setBigInt(0, new BigInt(v), true) }
+function read8 (a: BigInt) { return mem.view(a).getUint8(0) }
+function malloc (s: number) { return mem.malloc(s) }
 
 function get_fwversion () {
   const b = malloc(8), s = malloc(8)
@@ -61,4 +60,5 @@ function start_loader () {
   if (compare_version(FW_VERSION, '12.02') <= 0) { lapse(); waitUntil(checkJailbroken, 500, 5000, (e) => { if (e) throw e }) }
   else if (compare_version(FW_VERSION, '12.50') >= 0) netctrl_exploit()
 }
+
 start_loader()
