@@ -49,6 +49,8 @@ function compare_version (a: string, b: string) {
 }
 
 function start_loader () {
+  if ((jsmaf as unknown as { _r?: number })._r) return
+  ;(jsmaf as unknown as { _r?: number })._r = 1
   log('=== Starting Exploit Mod v2.0 by Phreaker56 ===')
   log('Vue After Free v2.0 - Lite')
   log('Firmware Version: ' + FW_VERSION)
