@@ -22,11 +22,11 @@ function styleUI () {
       if (!el) continue
       if (typeof el.text !== 'string') { el.color = '#000000'; el.alpha = 0 }
       else if (/Credits|ufm42|GoldHEN|elfldr|Signin|Select|Auto|interrupt|FTP|Poopsloit/.test(el.text) || (el.text.indexOf('Vue') === 0 && i < 3)) el.y = -999
-      else if (el.text.length > 0) {
+      else if (el.text) {
         el.y = y; y += 34
-        if (el.text.indexOf('Phreaker56') !== -1) { el.style = 'g'; el.color = '#00FF00' }
-        else if (el.text.indexOf('Vue') !== -1) { el.style = 'w'; el.color = '#FFFFFF' }
-        else { el.style = 'r' + (c % RB.length); el.color = RB[c++ % RB.length]! }
+        if (/Phreaker56/.test(el.text)) { el.style = 'g'; el.color = '#00FF00' }
+        else if (/Vue/.test(el.text)) { el.style = 'w'; el.color = '#FFFFFF' }
+        else { el.style = 'r' + (c % 7); el.color = RB[c++ % 7]! }
       }
     }
   } catch (e) {}
@@ -41,7 +41,7 @@ function get_fwversion () {
 }
 
 const FW_VERSION = get_fwversion()
-if (!FW_VERSION) { error('FW'); throw new Error('FW') }
+if (!FW_VERSION) throw new Error('FW')
 
 function compare_version (a: string, b: string) {
   const x = a.split('.').map(Number), z = b.split('.').map(Number)
@@ -56,7 +56,7 @@ function start_loader () {
   styleUI()
   jsmaf.setInterval(styleUI, 50)
   if (compare_version(FW_VERSION, '7.00') < 0 || compare_version(FW_VERSION, '13.00') > 0) throw new Error('FW')
-  if (checkJailbroken()) { utils.notify('Already Jailbroken!'); return }
+  if (checkJailbroken()) { utils.notify('Jailbroken!'); return }
   if (compare_version(FW_VERSION, '12.02') <= 0) { lapse(); waitUntil(checkJailbroken, 500, 5000, (e) => { if (e) throw e }) }
   else if (compare_version(FW_VERSION, '12.50') >= 0) netctrl_exploit()
 }
