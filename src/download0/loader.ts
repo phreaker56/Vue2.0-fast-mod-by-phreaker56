@@ -9,23 +9,19 @@ if (typeof libc_addr === 'undefined') include('userland.js')
 include('binloader.js'); include('kernel.js'); include('lapse.js'); include('netctrl_c0w_twins.js'); include('check-jailbroken.js')
 
 const RB = ['#FF0000', '#FF7F00', '#FFFF00', '#00FF00', '#00FFFF', '#0080FF', '#FF00FF']
-new Style({ name: 'g', color: '#00FF00', size: 28 })
-new Style({ name: 'w', color: '#FFFFFF', size: 24 })
-RB.forEach((c, i) => new Style({ name: 'r' + i, color: c, size: 22 }))
 
 function styleUI () {
   try {
     const ch = jsmaf.root.children
     let c = 0, y = 50
     for (let i = 0; i < ch.length; i++) {
-      const el = ch[i] as { text?: string; style?: string; color?: string; y?: number; alpha?: number }
+      const el = ch[i] as { text?: string; color?: string; y?: number; alpha?: number }
       if (!el) continue
       if (typeof el.text !== 'string') { el.color = '#000000'; el.alpha = 0 }
       else if (/Credits|ufm42|GoldHEN|elfldr|Signin|Select|Auto|interrupt|FTP|Poopsloit/.test(el.text) || (el.text.indexOf('Vue') === 0 && i < 3)) el.y = -999
       else if (el.text) {
         el.y = y; y += 34
-        const m = /Phreaker56/.test(el.text) ? 'g' : (/Vue/.test(el.text) ? 'w' : 'r' + (c++ % 7))
-        el.style = m; el.color = m === 'g' ? '#00FF00' : (m === 'w' ? '#FFFFFF' : RB[(c - 1) % 7]!)
+        el.color = /Phreaker56/.test(el.text) ? '#00FF00' : (/Vue/.test(el.text) ? '#FFFFFF' : RB[c++ % 7]!)
       }
     }
   } catch (e) {}
